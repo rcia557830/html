@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DormHub - Boarding House Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .phone-container {
+            width: 393px;
+            height: 852px;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            overflow: hidden;
+            position: relative;
+            border: 12px solid #1a1a1a;
+        }
+        
+        .notch {
+            width: 150px;
+            height: 30px;
+            background: #1a1a1a;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 20px 20px;
+            z-index: 1000;
+        }
+        
+        .screen {
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            background: white;
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+            min-height: 100%;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        /* Header */
+        .header {
+            height: 60px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            background: #f5f5f5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: background 0.2s;
+        }
+        
+        .back-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FFA500;
+        }
+        
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            background: #f5f5f5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .icon-btn:hover {
+            background: #e0e0e0;
+            transform: scale(1.05);
+        }
+        
+        .icon-btn.active {
+            background: #FFF3E0;
+            color: #FFA500;
+        }
+        
+        /* Content */
+        .content {
+            padding: 16px;
+        }
+        
+        /* Home Screen */
+        .main-heading {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #212121;
+        }
+        
+        .search-bar {
+            width: 100%;
+            height: 48px;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 0 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            color: #757575;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .search-bar:hover {
+            background: #eeeeee;
+            border-color: #FFA500;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+        
+        .filter-chip {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 18px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-chip:hover {
+            background: #f5f5f5;
+            border-color: #FFA500;
+        }
+        
+        .filter-chip.active {
+            background: #FFA500;
+            color: white;
+            border-color: #FFA500;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #212121;
+        }
+        
+        .property-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+        
+        .property-card:active {
+            transform: translateY(-2px);
+        }
+        
+        .property-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            position: relative;
+        }
+        
+        .property-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.9);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #FFA500;
+        }
+        
+        .property-info {
+            padding: 12px;
+        }
+        
+        .property-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #212121;
+        }
+        
+        .property-location {
+            font-size: 14px;
+            color: #757575;
+            margin-bottom: 8px;
+        }
+        
+        .rating {
+            font-size: 14px;
+            color: #757575;
+            margin-bottom: 12px;
+        }
+        
+        .property-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .property-price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #FFA500;
+        }
+        
+        .view-btn {
+            padding: 10px 20px;
+            background: #FFA500;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .view-btn:hover {
+            background: #FF8C00;
+            transform: scale(1.05);
+        }
+        
+        /* Map View */
+        .map-container {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(to bottom, #E8F5E9 0%, #C8E6C9 50%, #A5D6A7 100%);
+            position: relative;
+            margin: -16px -16px 16px -16px;
+        }
+        
+        .map-controls {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 10;
+        }
+        
+        .map-btn {
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        
+        .map-btn:hover {
+            background: #f5f5f5;
+            transform: scale(1.1);
+        }
+        
+        .map-search-bar {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 80px;
+            height: 44px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            font-size: 14px;
+            color: #757575;
+            cursor: pointer;
+        }
+        
+        .university-icon {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #FF5722;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .map-marker {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            background: #FFA500;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+        }
+        
+        .map-marker::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .map-marker:hover {
+            background: #FF8C00;
+            transform: rotate(-45deg) scale(1.2);
+        }
+        
+        .map-card {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .map-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+        }
+        
+        .map-card-image {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            text-align: center;
+        }
+        
+        .map-card-info {
+            flex: 1;
+        }
+        
+        .map-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #212121;
+        }
+        
+        .map-card-location {
+            font-size: 12px;
+            color: #757575;
+            margin-bottom: 6px;
+        }
+        
+        .map-card-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #FFA500;
+        }
+        
+        .distance-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #FFF3E0;
+            color: #FFA500;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .view-toggle {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 24px;
+            padding: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: flex;
+            gap: 4px;
+            z-index: 20;
+        }
+        
+        .toggle-btn {
+            padding: 8px 20px;
+            border-radius: 18px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #757575;
+            transition: all 0.2s;
+        }
+        
+        .toggle-btn:hover {
+            background: #f5f5f5;
+        }
+        
+        .toggle-btn.active {
+            background: #FFA500;
+            color: white;
+        }
+        
+        /* Property Details */
+        .large-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+        }
+        
+        .back-overlay {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+        
+        .back-overlay:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+        
+        .detail-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #212121;
+        }
+        
+        .detail-location {
+            font-size: 14px;
+            color: #757575;
+            margin-bottom: 12px;
+        }
+        
+        .detail-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFA500;
+            margin-bottom: 8px;
+        }
+        
+        .amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .amenity-chip {
+            padding: 8px 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #212121;
+        }
+        
+        .description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #424242;
+            margin-bottom: 20px;
+        }
+        
+        .bottom-actions {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 16px;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn-outline {
+            flex: 1;
+            padding: 14px;
+            background: white;
+            border: 2px solid #FFA500;
+            color: #FFA500;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-outline:hover {
+            background: #FFF3E0;
+            transform: scale(1.02);
+        }
+        
+        .btn-filled {
+            flex: 1;
+            padding: 14px;
+            background: #FFA500;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-filled:hover {
+            background: #FF8C00;
+            transform: scale(1.02);
+        }
+        
+        /* Progress Stepper */
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .stepper::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 30px;
+            right: 30px;
+            height: 2px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+        
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .step-circle {
+            width: 30px;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-circle {
+            background: #FFA500;
+            transform: scale(1.1);
+        }
+        
+        .step.completed .step-circle {
+            background: #4CAF50;
+        }
+        
+        .step-label {
+            font-size: 11px;
+            color: #757575;
+        }
+        
+        .step.active .step-label {
+            color: #FFA500;
+            font-weight: 600;
+        }
+        
+        /* Property Header */
+        .property-header {
+            display: flex;
+            gap: 12px;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .property-image-small {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+        }
+        
+        .property-info-small {
+            flex: 1;
+        }
+        
+        .property-name-small {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .property-price-small {
+            font-size: 18px;
+            font-weight: bold;
+            color: #FFA500;
+            margin-top: 4px;
+        }
+        
+        /* Form */
+        .section-heading {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #212121;
+        }
+        
+        .form-input {
+            width: 100%;
+            height: 44px;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #FFA500;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.1);
+        }
+        
+        /* Payment Options */
+        .payment-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .payment-option {
+            padding: 20px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .payment-option:hover {
+            border-color: #FFA500;
+            transform: scale(1.02);
+        }
+        
+        .payment-option.selected {
+            background: #FFF3E0;
+            border-color: #FFA500;
+        }
+        
+        .payment-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .payment-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #212121;
+        }
+        
+        /* Summary */
+        .summary-box {
+            background: #f5f5f5;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .summary-row.total {
+            font-weight: bold;
+            font-size: 18px;
+            color: #FFA500;
+            padding-top: 8px;
+            border-top: 2px solid #e0e0e0;
+            margin-top: 8px;
+        }
+        
+        /* Buttons */
+        .button-group {
+            margin-top: 20px;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            height: 48px;
+            background: #FFA500;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #FF8C00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            width: 100%;
+            height: 48px;
+            background: white;
+            color: #FFA500;
+            border: 2px solid #FFA500;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #FFF3E0;
+            transform: translateY(-2px);
+        }
+        
+        /* Confirmation */
+        .confirmation {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 60px;
+            color: white;
+            animation: scaleIn 0.5s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        
+        .confirmation h2 {
+            font-size: 28px;
+            margin-bottom: 12px;
+            color: #212121;
+        }
+        
+        .confirmation p {
+            font-size: 16px;
+            color: #757575;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .booking-id {
+            background: #FFF3E0;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .booking-id strong {
+            font-size: 18px;
+            color: #FFA500;
+        }
+        
+        .landlord-contact {
+            background: #f5f5f5;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .landlord-contact h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #212121;
+        }
+        
+        .contact-info {
+            font-size: 14px;
+            color: #424242;
+            line-height: 1.8;
+        }
+        
+        .helper-text {
+            font-size: 12px;
+            color: #757575;
+            margin-top: 12px;
+        }
+        
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 393px;
+            height: 72px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #757575;
+            transition: all 0.2s;
+        }
+        
+        .nav-item:hover {
+            color: #FFA500;
+        }
+        
+        .nav-item.active {
+            color: #FFA500;
+        }
+        
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="notch"></div>
+        <div class="screen" id="mainScreen">
+            
+            <!-- HOME PAGE -->
+            <div class="page active" id="home">
+                <div class="header">
+                    <div class="logo">DormHub</div>
+                    <div class="header-buttons">
+                        <div class="icon-btn" onclick="adjustFontSize()" title="Font Size">A+</div>
+                        <div class="icon-btn" onclick="toggleDarkMode()" title="Dark Mode">🌙</div>
+                    </div>
+                </div>
+                <div class="content">
+                    <h2 class="main-heading">Find Your Perfect<br>Boarding House</h2>
+                    <div class="search-bar" onclick="alert('🔍 Search feature:\nType location, price range, or property name to filter results.')">
+                        🔍 Search location (e.g., Near USM Gate 2)
+                    </div>
+                    <div class="filters">
+                        <div class="filter-chip" onclick="toggleFilter(this)">Price</div>
+                        <div class="filter-chip" onclick="toggleFilter(this)">Distance</div>
+                        <div class="filter-chip" onclick="toggleFilter(this)">Room Type</div>
+                        <div class="filter-chip" onclick="toggleFilter(this)">More</div>
+                    </div>
+                    <div class="section-title">Featured Near Campus</div>
+                    
+                    <div class="property-card" onclick="showProperty(1)">
+                        <div class="property-image">
+                            <div class="property-badge">VERIFIED</div>
+                            Property Image
+                        </div>
+                        <div class="property-info">
+                            <div class="property-name">Cozy Boarding House</div>
+                            <div class="property-location">📍 500m from USM Main Gate</div>
+                            <div class="rating">⭐ 4.5 (24 reviews)</div>
+                            <div class="property-footer">
+                                <div class="property-price">₱3,500/month</div>
+                                <button class="view-btn" onclick="event.stopPropagation(); showProperty(1)">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="property-card" onclick="showProperty(2)">
+                        <div class="property-image">
+                            <div class="property-badge">NEW</div>
+                            Property Image
+                        </div>
+                        <div class="property-info">
+                            <div class="property-name">Student Haven</div>
+                            <div class="property-location">📍 800m from USM Campus</div>
+                            <div class="rating">⭐ 4.8 (18 reviews)</div>
+                            <div class="property-footer">
+                                <div class="property-price">₱4,000/month</div>
+                                <button class="view-btn" onclick="event.stopPropagation(); showProperty(2)">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="property-card" onclick="showProperty(3)">
+                        <div class="property-image">
+                            Property Image
+                        </div>
+                        <div class="property-info">
+                            <div class="property-name">Campus Corner Rooms</div>
+                            <div class="property-location">📍 300m from USM Gate 1</div>
+                            <div class="rating">⭐ 4.2 (32 reviews)</div>
+                            <div class="property-footer">
+                                <div class="property-price">₱3,200/month</div>
+                                <button class="view-btn" onclick="event.stopPropagation(); showProperty(3)">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="height: 80px;"></div>
+                </div>
+                <div class="bottom-nav">
+                    <div class="nav-item active" onclick="activateNav(this); showPage('home')">
+                        <div class="nav-icon">🏠</div>
+                        <div class="nav-label">Home</div>
+                    </div>
+                    <div class="nav-item" onclick="activateNav(this); showPage('mapView')">
+                        <div class="nav-icon">🗺️</div>
+                        <div class="nav-label">Map</div>
+                    </div>
+                    <div class="nav-item" onclick="activateNav(this); alert('💬 Messages:\nChat with landlords and manage your conversations here.')">
+                        <div class="nav-icon">💬</div>
+                        <div class="nav-label">Messages</div>
+                    </div>
+                    <div class="nav-item" onclick="activateNav(this); alert('👤 Profile:\nView your bookings, edit profile, and manage settings.')">
+                        <div class="nav-icon">👤</div>
+                        <div class="nav-label">Profile</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- MAP VIEW PAGE -->
+            <div class="page" id="mapView">
+                <div class="header">
+                    <div class="logo">DormHub</div>
+                    <div class="header-buttons">
+                        <div class="icon-btn" onclick="alert('⚙️ Map Settings:\n- Toggle traffic view\n- Show/hide filters\n- Adjust radius')">⚙️</div>
+                    </div>
+                </div>
+                <div class="content" style="padding: 0;">
+                    <div class="map-container">
+                        <div class="map-search-bar" onclick="alert('🔍 Search on map:\nFind properties by area or address')">
+                            🔍 Search area or address
+                        </div>
+                        
+                        <div class="map-controls">
+                            <div class="map-btn" onclick="alert('🔍 Zoom In')">+</div>
+                            <div class="map-btn" onclick="alert('🔍 Zoom Out')">−</div>
+                            <div class="map-btn" onclick="alert('📍 Center to your location')">📍</div>
+                        </div>
+                        
+                        <div class="university-icon" title="USM University">🎓</div>
+                        
+                        <div class="map-marker" style="top: 30%; left: 40%;" onclick="showMapProperty(1)" title="Cozy Boarding House"></div>
+                        <div class="map-marker" style="top: 35%; left: 55%;" onclick="showMapProperty(2)" title="Student Haven"></div>
+                        <div class="map-marker" style="top: 50%; left: 35%;" onclick="showMapProperty(3)" title="Campus Corner"></div>
+                        <div class="map-marker" style="top: 55%; left: 60%;" onclick="alert('Property: Urban Nest\n₱3,800/month')"></div>
+                        <div class="map-marker" style="top: 40%; left: 48%;" onclick="alert('Property: Study Hub\n₱3,300/month')"></div>
+                        <div class="map-marker" style="top: 60%; left: 45%;" onclick="alert('Property: Quiet Quarters\n₱4,200/month')"></div>
+                        
+                        <div class="map-card" onclick="showProperty(1)">
+                            <div class="map-card-image">Property<br>Photo</div>
+                            <div class="map-card-info">
+                                <div class="distance-badge">500m away</div>
+                                <div class="map-card-title">Cozy Boarding House</div>
+                                <div class="map-card-location">📍 Near USM Gate 2</div>
+                                <div class="map-card-price">₱3,500/month</div>
+                            </div>
+                            <button class="view-btn" style="align-self: center; padding: 8px 16px; font-size: 12px;" onclick="event.stopPropagation(); showProperty(1)">View</button>
+                        </div>
+                    </div>
+                    
+                    <div class="view-toggle">
+                        <button class="toggle-btn" onclick="showPage('home')">List</button>
+                        <button class="toggle-btn active">Map</button>
+                    </div>
+                    
+                    <div style="padding: 16px;">
+                        <div class="section-title">12 properties found near you</div>
+                        <div style="font-size: 14px; color: #757575; margin-top: 8px;">
+                            📍 Tap a marker to view property details<br>
+                            🎓 Red marker = University location
+                        </div>
+                    </div>
+                </div>
+                <div class="bottom-nav">
+                    <div class="nav-item" onclick="activateNav(this); showPage('home')">
+                        <div class="nav-icon">🏠</div>
+                        <div class="nav-label">Home</div>
+                    </div>
+                    <div class="nav-item active" onclick="activateNav(this); showPage('mapView')">
+                        <div class="nav-icon">🗺️</div>
+                        <div class="nav-label">Map</div>
+                    </div>
+                    <div class="nav-item" onclick="activateNav(this); alert('💬 Messages')">
+                        <div class="nav-icon">💬</div>
+                        <div class="nav-label">Messages</div>
+                    </div>
+                    <div class="nav-item" onclick="activateNav(this); alert('👤 Profile')">
+                        <div class="nav-icon">👤</div>
+                        <div class="nav-label">Profile</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PROPERTY DETAILS PAGE -->
+            <div class="page" id="propertyDetails">
+                <div class="large-image">
+                    <div class="back-overlay" onclick="showPage('home')">←</div>
+                    <div>Property Photos</div>
+                </div>
+                <div class="content">
+                    <div class="detail-title">Cozy Boarding House Near Campus</div>
+                    <div class="detail-location">📍 123 University Ave, 500m from USM</div>
+                    <div class="detail-price">₱3,500/month</div>
+                    <div class="rating">⭐ 4.5 (24 reviews) • <span style="color: #2196F3; cursor: pointer;" onclick="alert('📝 Reviews:\n\n⭐⭐⭐⭐⭐ Maria S.\n\'Great place! Very clean and quiet.\'\n\n⭐⭐⭐⭐ Juan D.\n\'Good location, friendly landlord.\'')">Read reviews</span></div>
+                    
+                    <div class="section-title" style="margin-top: 20px;">Amenities</div>
+                    <div class="amenities">
+                        <div class="amenity-chip">📶 WiFi</div>
+                        <div class="amenity-chip">🍳 Kitchen</div>
+                        <div class="amenity-chip">🧺 Laundry</div>
+                        <div class="amenity-chip">📚 Study Area</div>
+                        <div class="amenity-chip">🚗 Parking</div>
+                        <div class="amenity-chip">❄️ Air Con</div>
+                    </div>
+                    
+                    <div class="section-title">About this property</div>
+                    <div class="description">
+                        Clean and comfortable boarding house perfect for students. Located just 5 minutes walk from the university main gate. Includes all utilities and high-speed internet. Quiet environment ideal for studying. Shared kitchen and common areas available.
+                    </div>
+                    
+                    <div class="section-title">House Rules</div>
+                    <div class="description">
+                        ✓ No smoking<br>
+                        ✓ Quiet hours: 10PM - 6AM<br>
+                        ✓ Visitors allowed until 8PM<br>
+                        ✓ Keep common areas clean<br>
+                        ✓ Respect other tenants
+                    </div>
+                    
+                    <div style="height: 80px;"></div>
+                </div>
+                <div class="bottom-actions">
+                    <button class="btn-outline" onclick="alert('📞 Contact Landlord:\n\nMrs. Maria Cruz\n+63 912 345 6789\n\nSend a message or call to inquire about availability.')">Contact Landlord</button>
+                    <button class="btn-filled" onclick="showPage('step1')">Book Now</button>
+                </div>
+            </div>
+            
+            <!-- STEP 1: Booking Details -->
+            <div class="page" id="step1">
+                <div class="header">
+                    <div class="back-btn" onclick="showPage('propertyDetails')">←</div>
+                    <div style="font-weight: 600;">Booking Request</div>
+                    <div style="width: 40px;"></div>
+                </div>
+                <div class="content">
+                    <div class="stepper">
+                        <div class="step active">
+                            <div class="step-circle">1</div>
+                            <div class="step-label">Booking</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-circle">2</div>
+                            <div class="step-label">Info</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-circle">3</div>
+                            <div class="step-label">Payment</div>
+                        </div>
+                    </div>
+                    
+                    <div class="property-header">
+                        <div class="property-image-small">Photo</div>
+                        <div class="property-info-small">
+                            <div class="property-name-small">Cozy Boarding House</div>
+                            <div style="font-size: 12px; color: #757575;">📍 500m from USM</div>
+                            <div class="property-price-small">₱3,500/month</div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-heading">Select Your Dates</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Move-in Date</label>
+                        <input type="date" class="form-input" id="moveInDate" value="2026-06-01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Duration</label>
+                        <select class="form-input" id="duration">
+                            <option>1 month</option>
+                            <option>3 months</option>
+                            <option selected>6 months</option>
+                            <option>1 year</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Number of Occupants</label>
+                        <select class="form-input" id="occupants">
+                            <option selected>1 person</option>
+                            <option>2 people</option>
+                        </select>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="showPage('step2')">Next: Your Information →</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- STEP 2: Personal Info -->
+            <div class="page" id="step2">
+                <div class="header">
+                    <div class="back-btn" onclick="showPage('step1')">←</div>
+                    <div style="font-weight: 600;">Booking Request</div>
+                    <div style="width: 40px;"></div>
+                </div>
+                <div class="content">
+                    <div class="stepper">
+                        <div class="step completed">
+                            <div class="step-circle">✓</div>
+                            <div class="step-label">Booking</div>
+                        </div>
+                        <div class="step active">
+                            <div class="step-circle">2</div>
+                            <div class="step-label">Info</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-circle">3</div>
+                            <div class="step-label">Payment</div>
+                        </div>
+                    </div>
+                    
+                    <div class="property-header">
+                        <div class="property-image-small">Photo</div>
+                        <div class="property-info-small">
+                            <div class="property-name-small">Cozy Boarding House</div>
+                            <div style="font-size: 12px; color: #757575;">📍 500m from USM</div>
+                            <div class="property-price-small">₱3,500/month</div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-heading">Your Information</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" id="fullName" placeholder="Juan Dela Cruz">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Contact Number</label>
+                        <input type="tel" class="form-input" id="phone" placeholder="+63 912 345 6789">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" id="email" placeholder="juan@email.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Student ID</label>
+                        <input type="text" class="form-input" id="studentId" placeholder="2024-12345">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="showPage('step3')">Next: Payment →</button>
+                        <button class="btn-secondary" onclick="showPage('step1')">← Back</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- STEP 3: Payment & Review -->
+            <div class="page" id="step3">
+                <div class="header">
+                    <div class="back-btn" onclick="showPage('step2')">←</div>
+                    <div style="font-weight: 600;">Booking Request</div>
+                    <div style="width: 40px;"></div>
+                </div>
+                <div class="content">
+                    <div class="stepper">
+                        <div class="step completed">
+                            <div class="step-circle">✓</div>
+                            <div class="step-label">Booking</div>
+                        </div>
+                        <div class="step completed">
+                            <div class="step-circle">✓</div>
+                            <div class="step-label">Info</div>
+                        </div>
+                        <div class="step active">
+                            <div class="step-circle">3</div>
+                            <div class="step-label">Payment</div>
+                        </div>
+                    </div>
+                    
+                    <div class="property-header">
+                        <div class="property-image-small">Photo</div>
+                        <div class="property-info-small">
+                            <div class="property-name-small">Cozy Boarding House</div>
+                            <div style="font-size: 12px; color: #757575;">📍 500m from USM</div>
+                            <div class="property-price-small">₱3,500/month</div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-heading">Select Payment Method</div>
+                    
+                    <div class="payment-options">
+                        <div class="payment-option selected" onclick="selectPayment(this)">
+                            <div class="payment-icon">💳</div>
+                            <div class="payment-label">GCash</div>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment(this)">
+                            <div class="payment-icon">🏦</div>
+                            <div class="payment-label">Bank Transfer</div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-heading">Booking Summary</div>
+                    
+                    <div class="summary-box">
+                        <div class="summary-row">
+                            <span>Monthly Rate</span>
+                            <span>₱3,500</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Duration</span>
+                            <span>6 months</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Security Deposit</span>
+                            <span>₱3,500</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>First Payment</span>
+                            <span>₱7,000</span>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="showPage('confirmation')">Confirm & Pay ₱7,000</button>
+                        <button class="btn-secondary" onclick="showPage('step2')">← Back</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CONFIRMATION PAGE -->
+            <div class="page" id="confirmation">
+                <div class="content">
+                    <div class="confirmation">
+                        <div class="success-icon">✓</div>
+                        <h2>Booking Confirmed!</h2>
+                        <p>Your booking request has been sent to the landlord. You will receive a confirmation within 24 hours.</p>
+                        
+                        <div class="booking-id">
+                            <strong>Booking ID: #DH2026-1234</strong>
+                        </div>
+                        
+                        <div class="landlord-contact">
+                            <h3>Landlord Contact</h3>
+                            <div class="contact-info">
+                                <strong>Mrs. Maria Cruz</strong><br>
+                                📞 +63 912 345 6789<br>
+                                📧 landlord@dormhub.com
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button class="btn-primary" onclick="alert('📋 Booking Details:\n\nProperty: Cozy Boarding House\nMove-in: June 1, 2026\nDuration: 6 months\nStatus: Pending landlord confirmation\n\nYou will be notified via email and SMS.')">View Booking Details</button>
+                            <button class="btn-secondary" onclick="showPage('home')">Back to Home</button>
+                        </div>
+                        
+                        <p class="helper-text">A confirmation email has been sent to your registered email address.</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <script>
+        let fontSize = 16;
+        let isDarkMode = false;
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('mainScreen').scrollTop = 0;
+        }
+        
+        function showProperty(id) {
+            showPage('propertyDetails');
+        }
+        
+        function showMapProperty(id) {
+            showPage('propertyDetails');
+        }
+        
+        function selectPayment(element) {
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+        
+        function toggleFilter(element) {
+            element.classList.toggle('active');
+        }
+        
+        function activateNav(element) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+        
+        function adjustFontSize() {
+            fontSize = fontSize >= 20 ? 14 : fontSize + 2;
+            document.body.style.fontSize = fontSize + 'px';
+            alert(`🔤 Font Size: ${fontSize === 14 ? 'Small' : fontSize === 16 ? 'Medium' : fontSize === 18 ? 'Large' : 'Extra Large'}\n\nCurrent size: ${fontSize}px`);
+        }
+        
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            const screen = document.querySelector('.screen');
+            const header = document.querySelectorAll('.header');
+            
+            if (isDarkMode) {
+                screen.style.background = '#121212';
+                screen.style.color = '#ffffff';
+                header.forEach(h => {
+                    h.style.background = '#1e1e1e';
+                    h.style.color = '#ffffff';
+                });
+                alert('🌙 Dark Mode: ON\n\nEasier on the eyes at night!');
+            } else {
+                screen.style.background = 'white';
+                screen.style.color = '#212121';
+                header.forEach(h => {
+                    h.style.background = 'white';
+                    h.style.color = '#212121';
+                });
+                alert('☀️ Dark Mode: OFF\n\nBack to light theme!');
+            }
+        }
+    </script>
+</body>
+</html>
